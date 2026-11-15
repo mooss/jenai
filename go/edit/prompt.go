@@ -7,6 +7,7 @@ import (
 	"github.com/mooss/jenai/go/edit/searep"
 )
 
+//nolint:revive
 const editPromptText = `Edit the requested files according to the user's instructions.
 
 Return only one or more search/replace blocks in the exact format below.
@@ -38,6 +39,7 @@ type Set[T comparable] map[T]struct{}
 The search content must match the file verbatim and appear exactly once.
 Make the search content as short as possible while still making it unique, search content CANNOT appear twice.
 Preserve the file's indentation and style.
+The search content must be A FULL LINE, not the beginning, not the end, the whole line.
 The replacement content is the exact text that will replace the search content.
 Make sure to close the code block fence.`
 
