@@ -120,7 +120,7 @@ This behavior can be bypassed with --force.`,
 		Flags:   qry.BindFlags(),
 	}
 	edit.Flags.StringSlice("write", &qry.Context.Writable.Files, "Files to edit")
-	edit.Flags.StringSlice("write-dirs", &qry.Context.Writable.Dirs, "Dirs to edit (recurses)")
+	edit.Flags.StringSlice("write-dir", &qry.Context.Writable.Dirs, "Dirs to edit (recursively)")
 	edit.Flags.Bool("force", &force, "Allow editing files with unstaged changes")
 	edit.Runner = func() error {
 		return runEdit(&qry, force)
