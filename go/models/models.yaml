@@ -1,5 +1,5 @@
 models:
-  ds-flash:
+  ds-fl:
     provider: openrouter
     author: ~deepseek
     model: deepseek-flash-latest
@@ -21,7 +21,7 @@ models:
         - low
         - none
       effort: high
-  glm-flash:
+  glm-fl:
     provider: openrouter
     author: z-ai
     model: glm-5.3-flash
@@ -31,6 +31,20 @@ models:
         - high
         - low
       effort: high
+  hy4-fl:
+    provider: openrouter
+    author: tencent
+    model: hy4-flash
+    reasoning:
+      supported_efforts:
+        - max
+        - xhigh
+        - high
+        - medium
+        - low
+        - minimal
+        - none
+      effort: medium
   kimi:
     provider: openrouter
     author: moonshotai
@@ -55,19 +69,6 @@ models:
         - low
         - none
       effort: medium
-  minimax3:
-    provider: openrouter
-    author: minimax
-    model: minimax-m3
-    reasoning:
-      supported_efforts:
-        - max
-        - xhigh
-        - high
-        - medium
-        - low
-        - minimal
-        - none
   sol:
     provider: openrouter
     author: ~openai
