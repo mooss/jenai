@@ -130,7 +130,7 @@ func (qry *Query) buildPrompt(primary string, positional []string) (Prompt, erro
 		return Prompt{}, err
 	}
 
-	contextText, paths, err := qry.Context.Build()
+	ctx, err := qry.Context.Build()
 	if err != nil {
 		return Prompt{}, err
 	}
@@ -142,9 +142,9 @@ func (qry *Query) buildPrompt(primary string, positional []string) (Prompt, erro
 
 	return Prompt{
 		Clipboard:    clipboard,
-		Context:      contextText,
+		Context:      ctx.Markdown(),
 		ContextAbove: qry.Context.Above,
-		Paths:        paths,
+		Paths:        ctx.Paths(),
 		Positional:   strings.Join(positional, " "),
 		Primary:      primary,
 		Stdin:        stdin,
