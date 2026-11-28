@@ -10,8 +10,6 @@ import (
 	"github.com/mooss/jenai/go/config"
 	"github.com/mooss/jenai/go/highlight"
 	"github.com/mooss/jenai/go/utils"
-
-	"gopkg.in/yaml.v3"
 )
 
 func fatal(err error) {
@@ -46,18 +44,4 @@ func prettyPrint(data any) {
 	}
 
 	fmt.Print(formatted)
-}
-
-func structToMap(data any) (map[string]any, error) {
-	yamlbytes, err := yaml.Marshal(data)
-	if err != nil {
-		return nil, err
-	}
-
-	result := make(map[string]any)
-	err = yaml.Unmarshal(yamlbytes, &result)
-	if err != nil {
-		return nil, err
-	}
-	return result, nil
 }

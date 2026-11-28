@@ -19,6 +19,15 @@ type FileContext struct {
 	Creatable []string
 }
 
+// AsMap serialises the file context as a map.
+func (fc FileContext) AsMap() map[string]any {
+	res := map[string]any{}
+	res["readable"] = fc.Readable.AsMap()
+	res["writable"] = fc.Writable.AsMap()
+	res["creatable"] = fc.Creatable
+	return res
+}
+
 // Empty reports whether the context holds no files.
 func (fc FileContext) Empty() bool {
 	return fc.Readable.Empty() && fc.Writable.Empty() && len(fc.Creatable) == 0
@@ -43,7 +52,7 @@ func (fc FileContext) Markdown() string {
 	if !fc.Writable.Empty() {
 		fc.Writable.writeTo(&sb, first, prevHasLinum)
 		first = false
-		prevHasLinum = prevHasLinum || fc.Writable.LineNumbers
+		// prevHasLinum = prevHasLinum || fc.Writable.LineNumbers
 	}
 	if len(fc.Creatable) > 0 {
 		writeCreatableSection(&sb, fc.Creatable, first)
@@ -59,6 +68,11 @@ type PathContentSection struct {
 	Title       string
 	Files       []PathContent
 	LineNumbers bool
+}
+
+func (s PathContentSection) AsMap() map[string]string {
+	fun := func(pc PathContent) (string, string) { return pc.Path, string(pc.Content) }
+	return lie.ToMap(fun, s.Files)
 }
 
 // newPathContentSection loads all paths into a section.

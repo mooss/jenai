@@ -1,19 +1,20 @@
 package config
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/mooss/jenai/go/workspace"
+)
 
 type Prompt struct {
-	// Context is the content of the included paths.
-	Context string
+	// Context is the paths and content of the included files.
+	Context workspace.FileContext
 
 	// ContextAbove is true when the context files should be included at the top of the prompt.
 	ContextAbove bool
 
 	// Clipboard is the content read from the clipboard.
 	Clipboard string
-
-	// Paths is the names of the included paths.
-	Paths []string
 
 	// Positional is the joined positional arguments.
 	Positional string
@@ -64,14 +65,14 @@ func (p Prompt) Static() string {
 }
 
 func (p Prompt) addContext(buf []string) []string {
-	if len(p.Context) == 0 {
+	if p.Context.Empty() {
 		return buf
 	}
 
 	if p.ContextAbove {
-		buf = append([]string{p.Context}, buf...)
+		buf = append([]string{p.Context.Markdown()}, buf...)
 	} else {
-		buf = append(buf, p.Context)
+		buf = append(buf, p.Context.Markdown())
 	}
 
 	return buf

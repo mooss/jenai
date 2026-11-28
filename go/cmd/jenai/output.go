@@ -17,6 +17,7 @@ import (
 	"github.com/mooss/jenai/go/llm/openrouter"
 	"github.com/mooss/jenai/go/models"
 	"github.com/mooss/jenai/go/renderer"
+	"github.com/mooss/jenai/go/session"
 	"github.com/mooss/jenai/go/utils"
 	"gopkg.in/yaml.v3"
 )
@@ -35,8 +36,11 @@ func streamAndDisplay(
 	writeTeeHeader(teeFile, qry, prompt, spec)
 	thoughtlessFile := utils.OpenTeeFile(thoughtlessPath)
 	defer thoughtlessFile.Finish()
+	sessionFile := session.OpenFile()
+	defer sessionFile.Finish()
+	session.WriteHeader(sessionFile, qry, prompt, spec)
 
-	out := renderer.NewTerminalRenderer(teeFile, thoughtlessFile, qry.Thoughtless)
+	out := renderer.NewTerminalRenderer(teeFile, thoughtlessFile, sessionFile, qry.Thoughtless)
 	streamer, err := openrouter.NewStreamer(ctx, spec, apiKey, prompt.String(), out)
 	if err != nil {
 		return "", err
@@ -131,7 +135,7 @@ func writeTeeHeader(
 }
 
 func teeHeader(qry *config.Query, prompt config.Prompt, spec models.Spec) (string, error) {
-	metadata, err := structToMap(qry)
+	metadata, err := utils.StructToMap(qry)
 	if err != nil {
 		return "", err
 	}

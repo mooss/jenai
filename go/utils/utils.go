@@ -89,6 +89,21 @@ func OnceErr[T any](mk func() (T, error)) func() (T, error) {
 	}
 }
 
+// StructToMap serializes a struct to a map through YAML.
+func StructToMap(data any) (map[string]any, error) {
+	yamlbytes, err := yaml.Marshal(data)
+	if err != nil {
+		return nil, err
+	}
+
+	result := make(map[string]any)
+	err = yaml.Unmarshal(yamlbytes, &result)
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
 /////////////
 // TeeFile //
 
@@ -97,10 +112,10 @@ func OnceErr[T any](mk func() (T, error)) func() (T, error) {
 // Not meant for concurrent use.
 // Valid to use when nil (no-op).
 type TeeFile struct {
-	file   *os.File
-	writer *bufio.Writer
-	path   string
 	closed bool
+	file   *os.File
+	path   string
+	writer *bufio.Writer
 }
 
 // OpenTeeFile opens path for writing with a buffered writer.
@@ -115,13 +130,18 @@ func OpenTeeFile(path string) *TeeFile {
 		full = abs
 	}
 
-	file, err := os.OpenFile(full, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
+	file, err := os.OpenFile(full, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0600)
 	if err != nil {
 		teeWarn(path, err)
 		return nil
 	}
 
-	return &TeeFile{file: file, writer: bufio.NewWriter(file), path: path}
+	return &TeeFile{file: file, path: path, writer: bufio.NewWriter(file)}
+}
+
+// OwnTeeFile creates a TeeFile from an already opened file and its path.
+func OwnTeeFile(path string, file *os.File) *TeeFile {
+	return &TeeFile{file: file, path: path, writer: bufio.NewWriter(file)}
 }
 
 // IsOpen reports whether the file is ready for writing.

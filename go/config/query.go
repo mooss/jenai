@@ -142,9 +142,8 @@ func (qry *Query) buildPrompt(primary string, positional []string) (Prompt, erro
 
 	return Prompt{
 		Clipboard:    clipboard,
-		Context:      ctx.Markdown(),
+		Context:      ctx,
 		ContextAbove: qry.Context.Above,
-		Paths:        ctx.Paths(),
 		Positional:   strings.Join(positional, " "),
 		Primary:      primary,
 		Stdin:        stdin,
