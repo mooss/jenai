@@ -161,9 +161,12 @@ func (pc PathContent) writeTo(sb *strings.Builder, linum bool) {
 		writeWithLineNumbers(sb, pc.Content)
 	} else {
 		sb.Write(pc.Content)
+		if len(pc.Content) > 0 && pc.Content[len(pc.Content)-1] != '\n' {
+			sb.WriteRune('\n')
+		}
 	}
 
-	sb.WriteString("\n```\n> End of ")
+	sb.WriteString("```\n> End of ")
 	sb.WriteString(pc.Path)
 	sb.WriteString("\n")
 }
