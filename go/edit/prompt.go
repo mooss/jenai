@@ -5,6 +5,7 @@ import (
 
 	"github.com/mooss/jenai/go/config"
 	"github.com/mooss/jenai/go/edit/searep"
+	"github.com/mooss/jenai/go/prompts"
 )
 
 //nolint:revive
@@ -43,9 +44,9 @@ The search content must be A FULL LINE, not the beginning, not the end, the whol
 The replacement content is the exact text that will replace the search content.
 Make sure to close the code block fence.`
 
-func BuildPrompt(qry *config.Query) (config.Prompt, error) {
+func BuildPrompt(qry *config.Query, lib prompts.Library) (config.Prompt, error) {
 	qry.Context.Readable.Title = "Read-only files"
-	prompt, err := qry.BuildOneshotPrompt()
+	prompt, err := qry.BuildOneshotPrompt(lib)
 	if err != nil {
 		return config.Prompt{}, err
 	}

@@ -4,7 +4,7 @@ go 1.27.2
 
 require (
 	github.com/alecthomas/chroma v0.10.0
-	github.com/mooss/bagend v0.0.0-20261029203934-7662722cd564
+	github.com/mooss/bagend v0.0.0-20261203073726-3d87ef5e38b3
 	gopkg.in/yaml.v3 v3.0.1
 )
 

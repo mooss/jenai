@@ -8,6 +8,8 @@ import (
 	"strings"
 
 	"github.com/mooss/bagend/go/flag"
+	"github.com/mooss/bagend/go/fun/eager/lie"
+	"github.com/mooss/bagend/go/obj/omap"
 	"github.com/mooss/bagend/go/sysu"
 	"github.com/mooss/jenai/go/prompts"
 	"github.com/mooss/jenai/go/utils"
@@ -23,6 +25,7 @@ type Query struct {
 	Model              string            `yaml:"model,omitempty" json:"model,omitempty"`
 	Paste              bool              `yaml:"paste,omitempty" json:"paste,omitempty"`
 	Positional         []string          `yaml:"positional,omitempty" json:"positional,omitempty"`
+	Prefix             []string          `yaml:"prefix,omitempty" json:"prefix,omitempty"`
 	Effort             string            `yaml:"effort,omitempty" json:"effort,omitempty"`
 	Thoughtless        bool              `yaml:"thoughtless,omitempty" json:"thoughtless,omitempty"`
 	ThoughtlessTeeFile string            `yaml:"thoughtlessteefile,omitempty" json:"thoughtlessteefile,omitempty"`
@@ -49,6 +52,7 @@ func (qry *Query) BindFlags() *flag.Parser {
 		"model", &qry.Model, "Model name (short name from `model-zoo` or provider:author/model)",
 	).Alias("m").Default("spark")
 	flags.Bool("paste", &qry.Paste, "Use clipboard content as prompt")
+	flags.StringSlice("prefix", &qry.Prefix, "Prefix the prompt with existing inserts")
 	flags.Bool("copy", &qry.Copy, "Copy response to clipboard (copies prompt with --dry-run)")
 	flags.String("effort", &qry.Effort, "Reasoning effort (must be supported by the model)")
 	flags.String("tee", &qry.TeeFile, "Output first answer to both stdout and FILE (overwritten)")
@@ -116,15 +120,34 @@ func (qry *Query) BuildPrompt(lib prompts.Library) (Prompt, error) {
 		return Prompt{}, err
 	}
 
-	return qry.buildPrompt(primary, positional)
+	return qry.buildPrompt(lib, primary, positional)
 }
 
 // BuildOneshotPrompt returns the complete prompt for an ad-hoc positional prompt.
-func (qry *Query) BuildOneshotPrompt() (Prompt, error) {
-	return qry.buildPrompt("", qry.Positional)
+func (qry *Query) BuildOneshotPrompt(lib prompts.Library) (Prompt, error) {
+	return qry.buildPrompt(lib, "", qry.Positional)
 }
 
-func (qry *Query) buildPrompt(primary string, positional []string) (Prompt, error) {
+func (qry *Query) buildPrompt(
+	lib prompts.Library, primary string, positional []string,
+) (Prompt, error) {
+	if len(qry.Prefix) > 0 {
+		prefixes, err := lie.MapE(omap.Cast(lib.Inserts).MustGet, qry.Prefix)
+		if err != nil {
+			return Prompt{}, fmt.Errorf("prefix insert: %w", err)
+		}
+
+		intp := func(prefix string) (string, error) { return prompts.Interpolate(prefix, lib, nil) }
+		prefixes, err = lie.MapE(intp, prefixes)
+		if err != nil {
+			return Prompt{}, err
+		}
+		if primary != "" {
+			prefixes = append(prefixes, primary)
+		}
+		primary = strings.Join(prefixes, "\n\n")
+	}
+
 	clipboard, err := qry.buildClipboard()
 	if err != nil {
 		return Prompt{}, err

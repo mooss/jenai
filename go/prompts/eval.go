@@ -28,9 +28,14 @@ func NewEvalContext(lib Library, args *[]string) *EvalContext {
 	return &res
 }
 
+// Interpolate runs the given prompt through the template engine and returns its interpolated value.
+func Interpolate(prompt string, lib Library, args *[]string) (string, error) {
+	return NewEvalContext(lib, args).execute(prompt, nil)
+}
+
 // Evaluate executes the requested prompt within the current context.
-func (ctx *EvalContext) Evaluate(prompt string) (string, error) {
-	content, err := ctx.RawPrompt(prompt)
+func (ctx *EvalContext) Evaluate(name string) (string, error) {
+	content, err := ctx.RawPrompt(name)
 	if err != nil {
 		return "", lastError(err)
 	}

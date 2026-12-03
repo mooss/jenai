@@ -91,7 +91,7 @@ func setupCommand(library prompts.Library) *cmd.Command {
 		Flags:   qry.BindFlags(),
 	}
 	oneshot.Runner = func() error {
-		return run(&qry, qry.BuildOneshotPrompt)
+		return run(&qry, qry.BuildOneshotPrompt, library)
 	}
 
 	prompt := &cmd.Command{
@@ -102,7 +102,7 @@ func setupCommand(library prompts.Library) *cmd.Command {
 		Flags:   qry.BindFlags(),
 	}
 	prompt.Runner = func() error {
-		return run(&qry, func() (config.Prompt, error) { return qry.BuildPrompt(library) })
+		return run(&qry, qry.BuildPrompt, library)
 	}
 
 	force := false
@@ -123,7 +123,7 @@ This behavior can be bypassed with --force.`,
 	edit.Flags.StringSlice("write-dir", &qry.Context.Writable.Dirs, "Dirs to edit (recursively)")
 	edit.Flags.Bool("force", &force, "Allow editing files with unstaged changes")
 	edit.Runner = func() error {
-		return runEdit(&qry, force)
+		return runEdit(&qry, force, library)
 	}
 
 	modelZoo := &cmd.Command{
@@ -183,8 +183,11 @@ This behavior can be bypassed with --force.`,
 	return jenai
 }
 
-func run(qry *config.Query, mkprompt func() (config.Prompt, error)) error {
-	return runWithHooks(qry, mkprompt, nil, nil)
+type promptMaker = func(prompts.Library) (config.Prompt, error)
+
+func run(qry *config.Query, maker promptMaker, lib prompts.Library) error {
+	mk := func() (config.Prompt, error) { return maker(lib) }
+	return runWithHooks(qry, mk, nil, nil)
 }
 
 //revive:disable:cognitive-complexity,cyclomatic
