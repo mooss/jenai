@@ -128,24 +128,41 @@ func (qry *Query) BuildOneshotPrompt(lib prompts.Library) (Prompt, error) {
 	return qry.buildPrompt(lib, "", qry.Positional)
 }
 
+func (qry *Query) addPrefix(lib prompts.Library, primary string) (string, error) {
+	if len(qry.Prefix) == 0 {
+		return primary, nil
+	}
+
+	prefixes, err := lie.MapE(omap.Cast(lib.Inserts).MustGet, qry.Prefix)
+	if err != nil {
+		return "", fmt.Errorf("prefix insert: %w", err)
+	}
+
+	intp := func(prefix string) (string, error) { return prompts.Interpolate(prefix, lib, nil) }
+	prefixes, err = lie.MapE(intp, prefixes)
+	if err != nil {
+		return "", err
+	}
+	if primary != "" {
+		prefixes = append(prefixes, primary)
+	}
+	return strings.Join(prefixes, "\n\n"), nil
+}
+
+func (qry *Query) buildClipboard() (string, error) {
+	if !qry.Paste {
+		return "", nil
+	}
+
+	return sysu.ReadClipboard()
+}
+
 func (qry *Query) buildPrompt(
 	lib prompts.Library, primary string, positional []string,
 ) (Prompt, error) {
-	if len(qry.Prefix) > 0 {
-		prefixes, err := lie.MapE(omap.Cast(lib.Inserts).MustGet, qry.Prefix)
-		if err != nil {
-			return Prompt{}, fmt.Errorf("prefix insert: %w", err)
-		}
-
-		intp := func(prefix string) (string, error) { return prompts.Interpolate(prefix, lib, nil) }
-		prefixes, err = lie.MapE(intp, prefixes)
-		if err != nil {
-			return Prompt{}, err
-		}
-		if primary != "" {
-			prefixes = append(prefixes, primary)
-		}
-		primary = strings.Join(prefixes, "\n\n")
+	primary, err := qry.addPrefix(lib, primary)
+	if err != nil {
+		return Prompt{}, err
 	}
 
 	clipboard, err := qry.buildClipboard()
@@ -186,12 +203,4 @@ func (qry *Query) buildPositional(lib prompts.Library) (string, []string, error)
 	}
 
 	return primary, positional, nil
-}
-
-func (qry *Query) buildClipboard() (string, error) {
-	if !qry.Paste {
-		return "", nil
-	}
-
-	return sysu.ReadClipboard()
 }
