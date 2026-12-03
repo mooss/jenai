@@ -3,13 +3,16 @@ package searep
 import (
 	"errors"
 	"fmt"
+	"os"
 	"strings"
 )
 
 // Parse parses a response string into substitutions.
+// Empty lines and unexpected content between blocks are ignored with a warning to stderr.
+// A missing closing fence is tolerated with a warning to stderr.
 // This is very procedural but splitting it would make it harder to follow.
 //
-//revive:disable:cognitive-complexity,cyclomatic
+//revive:disable:cognitive-complexity,cyclomatic,function-length
 func Parse(response string) ([]Block, error) {
 	lines := strings.Split(response, "\n")
 	var result []Block
@@ -23,10 +26,18 @@ func Parse(response string) ([]Block, error) {
 			break
 		}
 
+		// Allow arbitrary content between blocks but warn about it.
+		// Only a file path followed by an opening fence and a search marker starts a block.
+		if !isBlockStart(lines, i) {
+			msg := "warning: ignoring unexpected content on line %d: %q\n"
+			fmt.Fprintf(os.Stderr, msg, i+1, lines[i])
+			i++
+			continue
+		}
+
 		// File path.
 		file := lines[i]
-		if file == "" || strings.TrimSpace(file) != file ||
-			file == SearchMarker || file == SeparatorMarker || file == ReplaceMarker {
+		if !isValidPath(file) {
 			return nil, fmt.Errorf("invalid substitution file path on line %d", i+1)
 		}
 		i++
@@ -58,7 +69,7 @@ func Parse(response string) ([]Block, error) {
 		// Shitty models tend to forget the last closing block fence so parsing is lenient, warn and
 		// continue if missing.
 		if i >= len(lines) || !strings.HasPrefix(strings.TrimSpace(lines[i]), "```") {
-			fmt.Printf("warning: expected closing code fence for %q\n", file)
+			fmt.Fprintf(os.Stderr, "warning: expected closing code fence for %q\n", file)
 			for i < len(lines) && strings.TrimSpace(lines[i]) == "" { // Skip empty lines.
 				i++
 			}
@@ -82,6 +93,26 @@ func Parse(response string) ([]Block, error) {
 	}
 
 	return result, nil
+}
+
+func isValidPath(file string) bool {
+	return file != "" && strings.TrimSpace(file) == file &&
+		file != SearchMarker && file != SeparatorMarker && file != ReplaceMarker
+}
+
+// isBlockStart reports whether lines[i] starts a search/replace block:
+// a file path followed by an opening code fence and a search marker.
+func isBlockStart(lines []string, i int) bool {
+	if i+2 >= len(lines) {
+		return false
+	}
+	if !isValidPath(lines[i]) {
+		return false
+	}
+	if !strings.HasPrefix(lines[i+1], "```") {
+		return false
+	}
+	return lines[i+2] == SearchMarker
 }
 
 // collectUntil collects lines from start until the marker line.
