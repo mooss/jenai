@@ -120,12 +120,12 @@ func (qry *Query) BuildPrompt(lib prompts.Library) (Prompt, error) {
 		return Prompt{}, err
 	}
 
-	return qry.buildPrompt(lib, primary, positional)
+	return qry.BuildFrom(lib, primary, positional)
 }
 
 // BuildOneshotPrompt returns the complete prompt for an ad-hoc positional prompt.
 func (qry *Query) BuildOneshotPrompt(lib prompts.Library) (Prompt, error) {
-	return qry.buildPrompt(lib, "", qry.Positional)
+	return qry.BuildFrom(lib, "", qry.Positional)
 }
 
 func (qry *Query) addPrefix(lib prompts.Library, primary string) (string, error) {
@@ -157,7 +157,7 @@ func (qry *Query) buildClipboard() (string, error) {
 	return sysu.ReadClipboard()
 }
 
-func (qry *Query) buildPrompt(
+func (qry *Query) BuildFrom(
 	lib prompts.Library, primary string, positional []string,
 ) (Prompt, error) {
 	primary, err := qry.addPrefix(lib, primary)

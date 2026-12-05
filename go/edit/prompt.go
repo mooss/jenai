@@ -46,17 +46,16 @@ Make sure to close the code block fence.`
 
 func BuildPrompt(qry *config.Query, lib prompts.Library) (config.Prompt, error) {
 	qry.Context.Readable.Title = "Read-only files"
-	prompt, err := qry.BuildOneshotPrompt(lib)
-	if err != nil {
-		return config.Prompt{}, err
-	}
-
 	instructions := fmt.Sprintf(
 		editPromptText,
 		searep.SearchMarker, searep.SeparatorMarker, searep.ReplaceMarker,
 		searep.SearchMarker, searep.SeparatorMarker, searep.ReplaceMarker,
 	)
-	prompt.Primary = instructions
+
+	prompt, err := qry.BuildFrom(lib, instructions, qry.Positional)
+	if err != nil {
+		return config.Prompt{}, err
+	}
 
 	return prompt, nil
 }
