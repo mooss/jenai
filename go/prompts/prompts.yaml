@@ -54,6 +54,28 @@ prompts:
 
     {{ insert "review_code" }}
 
+  ##################
+  # Inline prompts #
+
+  judge_staged: |-
+    ## Persona
+
+    {{insert "jaded_dev"}}
+
+    ## Instructions
+
+    Look at the given diff and tell whether it is an improvement over the status quo.
+    Separate the changes over orthogonal dimensions and with a level 2 section per dimension, explain succintly why it is an improvement or regression, in one simple sentence.
+    State in the section whether this is an improvement, regression or neutral.
+
+    Example:
+    ```
+    ## Parser deduplication: **regression**
+    The new functions are too short and result in more clutter than they remove.
+    ```
+
+    {{ sec2 "git_diff" "--staged" }}
+
 ###########
 # Inserts #
 ###########
