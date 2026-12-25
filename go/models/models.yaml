@@ -1,4 +1,14 @@
 models:
+  chonk:
+    provider: openrouter
+    author: mistralai
+    model: mistral-5-flash
+    reasoning:
+      supported_efforts:
+        - max
+        - high
+        - low
+      effort: high
   ds-fl:
     provider: openrouter
     author: ~deepseek
@@ -20,6 +30,19 @@ models:
         - high
         - low
         - none
+      effort: high
+  ember:
+    provider: openrouter
+    author: meta
+    model: muse-ember-1.1
+    reasoning:
+      supported_efforts:
+        - max
+        - xhigh
+        - high
+        - medium
+        - low
+        - minimal
       effort: high
   glm-fl:
     provider: openrouter
@@ -69,6 +92,17 @@ models:
         - low
         - none
       effort: medium
+  qwen4:
+    provider: openrouter
+    author: qwen
+    model: qwen4-35b-a3b
+    reasoning:
+      supported_efforts:
+        - xhigh
+        - high
+        - low
+        - none
+      effort: high
   sol:
     provider: openrouter
     author: ~openai
@@ -80,19 +114,6 @@ models:
         - high
         - medium
         - low
-      effort: medium
-  spark:
-    provider: openrouter
-    author: meta
-    model: muse-spark-1.3-contributor
-    reasoning:
-      supported_efforts:
-        - max
-        - xhigh
-        - high
-        - medium
-        - low
-        - minimal
       effort: medium
   terra:
     provider: openrouter

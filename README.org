@@ -41,15 +41,17 @@ jenai mz
 #+end_src
 
 #+RESULTS:
-| ds-flash  | (openrouter/~deepseek)  |
-| ds-pro    | (openrouter/~deepseek)  |
-| glm       | (openrouter/z-ai)       |
-| glm-flash | (openrouter/z-ai)       |
-| kimi-k3   | (openrouter/moonshotai) |
-| luna      | (openrouter/~openai)    |
-| minimax3  | (openrouter/minimax)    |
-| sol       | (openrouter/~openai)    |
-| spark     | (openrouter/meta)       |
+| chonk  | (openrouter/mistralai)  |
+| ds-fl  | (openrouter/~deepseek)  |
+| ds-pro | (openrouter/~deepseek)  |
+| ember  | (openrouter/meta)       |
+| glm-fl | (openrouter/z-ai)       |
+| hy4-fl | (openrouter/tencent)    |
+| kimi   | (openrouter/moonshotai) |
+| luna   | (openrouter/~openai)    |
+| qwen4  | (openrouter/qwen)       |
+| sol    | (openrouter/~openai)    |
+| terra  | (openrouter/~openai)    |
 
 
 * Build and requirements

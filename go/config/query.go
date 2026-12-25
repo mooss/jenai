@@ -50,7 +50,7 @@ func (qry *Query) BindFlags() *flag.Parser {
 	flags.Bool("linum", &qry.Context.LineNumbers, "Print files with line numbers")
 	flags.String(
 		"model", &qry.Model, "Model name (short name from `model-zoo` or provider:author/model)",
-	).Alias("m").Default("spark")
+	).Alias("m").Default("chonk")
 	flags.Bool("paste", &qry.Paste, "Use clipboard content as prompt")
 	flags.StringSlice("prefix", &qry.Prefix, "Prefix the prompt with existing inserts")
 	flags.Bool("copy", &qry.Copy, "Copy response to clipboard (copies prompt with --dry-run)")
