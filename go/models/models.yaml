@@ -92,6 +92,16 @@ models:
         - low
         - none
       effort: medium
+  nanochonk:
+    provider: openrouter
+    author: mistralai
+    model: mistral-5-nano
+    reasoning:
+      supported_efforts:
+        - max
+        - high
+        - low
+      effort: high
   qwen4:
     provider: openrouter
     author: qwen
